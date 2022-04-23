@@ -4,7 +4,7 @@
 import pandas
 import spacy
 from spacy.tokenizer import Tokenizer
-from cat.umls import UMLS
+from cat.cdb import CDB 
 from cat.preprocessing.tokenizers import spacy_split_all
 from cat.preprocessing.cleaners import spacy_tag_punct, clean_umls, clean_def
 from spacy.tokens import Token
@@ -20,12 +20,12 @@ class PrepareUMLS(object):
     """ Prepares UMLS data in csv format for annotations,
     after everything is done the result is in the umls field.
     """
-    def __init__(self, vocab=None, pretrained_umls=None, tokenizer=None):
+    def __init__(self, vocab=None, pretrained_cdb=None, tokenizer=None):
         self.vocab = vocab
-        if pretrained_umls is None:
-            self.umls = UMLS()
+        if pretrained_cdb is None:
+            self.cdb = CDB()
         else:
-            self.umls = pretrained_umls
+            self.cdb = pretrained_cdb
         # Build the required spacy pipeline
         self.nlp = SpacyPipe(spacy_split_all, disable=['ner', 'parser'])
         self.nlp.add_punct_tagger(tagger=partial(spacy_tag_punct, skip_stopwords=False))
@@ -112,7 +112,7 @@ class PrepareUMLS(object):
                         if len(tmp) > 0:
                             desc = tmp
 
-                    self.umls.add_concept(cui, name, onto, tokens, snames, isupper=isupper,
+                    self.cdb.add_concept(cui, name, onto, tokens, snames, isupper=isupper,
                             is_pref_name=is_pref_name, tui=tui, pretty_name=pretty_name, desc=desc)
 
                     # If we had desc we can also add vectors 
@@ -126,11 +126,11 @@ class PrepareUMLS(object):
                                         cntx.append(self.vocab.vec(w))
                         if len(cntx) > 1:
                             cntx = np.average(cntx, axis=0)
-                            self.umls.add_context_vec(cui, cntx, cntx_type='LONG')
+                            self.cdb.add_context_vec(cui, cntx, cntx_type='LONG')
                             # Increase cui count because we added the context
-                            if cui in self.umls.cui_count:
-                                self.umls.cui_count[cui] += 1
+                            if cui in self.cdb.cui_count:
+                                self.cdb.cui_count[cui] += 1
                             else:
-                                self.umls.cui_count[cui] = 1
+                                self.cdb.cui_count[cui] = 1
 
-        return self.umls
+        return self.cdb
