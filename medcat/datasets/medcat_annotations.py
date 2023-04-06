@@ -24,13 +24,13 @@ Where entities is the output from medcat.get_entities(<...>)['entities']
 """
 
 class MedCATAnnotationsConfig(datasets.BuilderConfig):
-    """BuilderConfig for MedCATAnnotations."""
+    """ BuilderConfig for MedCATAnnotations.
 
-    def __init__(self, **kwargs):
-        """BuilderConfig for MedCATAnnotations.
         Args:
           **kwargs: keyword arguments forwarded to super.
-        """
+    """
+
+    def __init__(self, **kwargs):
         super(MedCATAnnotationsConfig, self).__init__(**kwargs)
 
 
